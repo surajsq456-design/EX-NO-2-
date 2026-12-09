@@ -40,11 +40,14 @@ Program:
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
+
 #define SIZE 5
+
 void generateKeyMatrix(char key[], char matrix[SIZE][SIZE]) {
     int alpha[26] = {0};
     int i, j, k = 0;
     char current;
+
     // Remove duplicates and replace 'J' with 'I'
     for (i = 0; key[i] != '\0'; i++) {
         current = toupper(key[i]);
@@ -55,6 +58,7 @@ void generateKeyMatrix(char key[], char matrix[SIZE][SIZE]) {
         key[k++] = current;
     }
     key[k] = '\0';
+
     // Fill matrix with key characters and remaining alphabet
     i = 0; k = 0;
     for (int row = 0; row < SIZE; row++) {
@@ -73,8 +77,9 @@ void generateKeyMatrix(char key[], char matrix[SIZE][SIZE]) {
         }
     }
 }
+
 void findPosition(char matrix[SIZE][SIZE], char ch, int *row, int *col) {
-    if (ch == 'J') ch = 'I';  // Treat 'J' as 'I'
+    if (ch == 'J') ch = 'I'; // Treat 'J' as 'I'
     for (int i = 0; i < SIZE; i++) {
         for (int j = 0; j < SIZE; j++) {
             if (matrix[i][j] == ch) {
@@ -85,21 +90,24 @@ void findPosition(char matrix[SIZE][SIZE], char ch, int *row, int *col) {
         }
     }
 }
+
 void processDigraph(char a, char b, char matrix[SIZE][SIZE], char *resA, char *resB, int encrypt) {
     int row1, col1, row2, col2;
     findPosition(matrix, a, &row1, &col1);
     findPosition(matrix, b, &row2, &col2);
-    if (row1 == row2) {  // Same row
+
+    if (row1 == row2) { // Same row
         *resA = matrix[row1][(col1 + (encrypt ? 1 : SIZE - 1)) % SIZE];
         *resB = matrix[row2][(col2 + (encrypt ? 1 : SIZE - 1)) % SIZE];
-    } else if (col1 == col2) {  // Same column
+    } else if (col1 == col2) { // Same column
         *resA = matrix[(row1 + (encrypt ? 1 : SIZE - 1)) % SIZE][col1];
         *resB = matrix[(row2 + (encrypt ? 1 : SIZE - 1)) % SIZE][col2];
-    } else {  // Rectangle swap
+    } else { // Rectangle swap
         *resA = matrix[row1][col2];
         *resB = matrix[row2][col1];
     }
 }
+
 void preprocessText(char *text) {
     char temp[100] = {0};
     int k = 0;
@@ -111,6 +119,7 @@ void preprocessText(char *text) {
     temp[k] = '\0';
     strcpy(text, temp);
 }
+
 void encryptDecryptText(char *text, char matrix[SIZE][SIZE], int encrypt) {
     preprocessText(text);
     char result[100] = {0};
@@ -119,8 +128,8 @@ void encryptDecryptText(char *text, char matrix[SIZE][SIZE], int encrypt) {
         char a = text[i];
         char b = (i + 1 < len) ? text[i + 1] : 'X';
         if (a == b) {
-            b = 'X';  // Insert 'X' between identical letters
-            i--;      // Re-evaluate second character
+            b = 'X'; // Insert 'X' between identical letters
+            i--;     // Re-evaluate second character
         }
         char resA, resB;
         processDigraph(a, b, matrix, &resA, &resB, encrypt);
@@ -130,6 +139,7 @@ void encryptDecryptText(char *text, char matrix[SIZE][SIZE], int encrypt) {
     result[k] = '\0';
     strcpy(text, result);
 }
+
 void printMatrix(char matrix[SIZE][SIZE]) {
     printf("Key Matrix:\n");
     for (int i = 0; i < SIZE; i++) {
@@ -139,21 +149,27 @@ void printMatrix(char matrix[SIZE][SIZE]) {
         printf("\n");
     }
 }
+
 int main() {
     char key[100], text[100], matrix[SIZE][SIZE];
-    
+
     printf("Enter the key: ");
     fgets(key, sizeof(key), stdin);
     key[strcspn(key, "\n")] = '\0';
+
     printf("Enter text to encrypt: ");
     fgets(text, sizeof(text), stdin);
     text[strcspn(text, "\n")] = '\0';
+
     generateKeyMatrix(key, matrix);
     printMatrix(matrix);
-    encryptDecryptText(text, matrix, 1);  // Encrypt
+
+    encryptDecryptText(text, matrix, 1); // Encrypt
     printf("Encrypted Text: %s\n", text);
-    encryptDecryptText(text, matrix, 0);  // Decrypt
+
+    encryptDecryptText(text, matrix, 0); // Decrypt
     printf("Decrypted Text: %s\n", text);
+
     return 0;
 }
 ```
@@ -161,5 +177,6 @@ int main() {
 
 
 Output:
-<img width="410" height="371" alt="image" src="https://github.com/user-attachments/assets/0e623775-11a7-4238-98b9-324b47e45645" />
+<img width="620" height="388" alt="image" src="https://github.com/user-attachments/assets/839147d3-d8c7-44ca-b650-237a59bd1470" />
+
 
